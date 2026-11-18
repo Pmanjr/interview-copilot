@@ -173,6 +173,7 @@ export class Sidecar extends EventEmitter<SidecarEvents> {
         })
         break
       case 'speech_start':
+        this.emit('partial', msg.channel, '...')
         break
     }
   }

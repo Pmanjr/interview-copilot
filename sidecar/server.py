@@ -191,6 +191,9 @@ class Server:
         self.ws: Any = None
         self.pool = ThreadPoolExecutor(max_workers=1)  # whisper jobs run one at a time
         self.queued = 0
+        # Set when whisper is slow (CPU with a big model). Partials are then skipped,
+        # since each one would hold up the final transcript behind it.
+        self.slow = False
         self.status: dict[str, Any] = {"type": "status", "state": "idle", "message": "Waiting for config"}
 
     async def send(self, msg: dict[str, Any]) -> None:
@@ -295,6 +298,7 @@ class Server:
             t0 = time.time()
             text = await loop.run_in_executor(self.pool, self._transcribe, audio, True)
             stt_ms = (time.time() - t0) * 1000
+            self.slow = stt_ms > 600
         except Exception as exc:  # noqa: BLE001
             log("transcribe failed:", repr(exc))
             await self.send({"type": "discard", "channel": name})
@@ -312,7 +316,7 @@ class Server:
 
     async def do_partial(self, channel: int, utt: int, audio: np.ndarray) -> None:
         stream = self.streams[channel]
-        if self.model is None or self.queued > 0:
+        if self.model is None or self.queued > 0 or self.slow:
             return  # never delay a final for a partial
         stream.partial_busy = True
         loop = asyncio.get_running_loop()
