@@ -37,7 +37,7 @@ This starts Electron, and Electron starts the Python sidecar. Then:
 2. **Session**: upload your CV, paste the job description, add notes and extra documents.
 3. Press **Start session**. The overlay appears and the app starts listening to system audio.
 4. Play or join the call. The transcript fills in, and when the interviewer asks something an answer streams into the overlay.
-5. Press **End session**. The transcript and Q&A are saved as JSON and Markdown, and listed under **History**.
+5. Press **End session**. The transcript and Q&A are saved as JSON and Markdown in `sessions/` in this repo (git-ignored), and listed under **History**.
 
 For development you can put the key in `.env` instead (copy `.env.example`). A key saved in Settings takes priority. `.env` is git-ignored.
 

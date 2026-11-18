@@ -14,8 +14,9 @@ export interface SessionRecord {
   answers: AnswerEntry[]
 }
 
+/** `<repo>/sessions` when run from source (git-ignored); the user data folder when packaged. */
 export function sessionsDir(): string {
-  const dir = path.join(app.getPath('userData'), 'sessions')
+  const dir = path.join(app.isPackaged ? app.getPath('userData') : app.getAppPath(), 'sessions')
   fs.mkdirSync(dir, { recursive: true })
   return dir
 }
