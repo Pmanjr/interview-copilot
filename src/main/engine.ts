@@ -28,7 +28,8 @@ interface Flight {
   abort(): void
 }
 
-const MAX_TOKENS = 1500
+/** Spoken answers are short; the headroom is for full code solutions. */
+const MAX_TOKENS = 4000
 /** Consecutive interviewer segments further apart than this are separate turns. */
 const TURN_GAP_MS = 30_000
 

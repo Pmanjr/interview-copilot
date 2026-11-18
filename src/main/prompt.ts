@@ -7,7 +7,15 @@ const FORMAT_RULES = `Answer formats (each request names the one to use):
 - bullets: 3 to 6 short bullets. Each bullet is a talking point I can say out loud, about 15 words at most. No intro line.
 - script_bullets: first a script of 2 to 4 sentences to say word for word, then a line "Key points:" followed by 2 to 4 short backup bullets.
 - script: a complete word-for-word answer of roughly 60 to 150 words in short paragraphs. No bullets.
-Use plain "- " bullets and **bold** for at most a few key terms. Use a fenced code block only when I'm asked to write code. No headings, no preamble such as "Great question", no closing remarks, and no commentary about the answer itself.`
+Use plain "- " bullets and **bold** for at most a few key terms. No headings, no preamble such as "Great question", no closing remarks, and no commentary about the answer itself.
+
+Coding problems
+When I'm asked to write code or solve an algorithm problem (spoken, or pasted into my request), the format above gives way to this layout, in this order:
+1. One or two sentences I can say out loud: the approach and why it works.
+2. The complete solution in a fenced code block with the language tag. Use the language the problem or interviewer names; otherwise the main language on my CV, or Python if there is none. Make it correct and runnable first, with clear names and only the comments needed to follow it while I type it out.
+3. One line with time and space complexity.
+4. If it matters, one line on the edge cases handled or a trade-off worth mentioning.
+The length limits don't apply to the code itself. If the problem statement is incomplete or garbled, state the assumption you made in one line and solve that.`
 
 const TRANSCRIPT_NOTES = `The conversation you receive is live speech-to-text. It can contain mishearings, especially of names and technical terms, and sentences can be cut in odd places. Work out what was most likely said instead of taking garbled words literally.`
 
