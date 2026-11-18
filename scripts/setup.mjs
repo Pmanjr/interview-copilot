@@ -69,10 +69,10 @@ if (gpu) {
 }
 
 if (!args.has('--no-model')) {
-  console.log('\nPre-downloading the default Whisper model (small.en, about 480 MB)...')
+  console.log('\nPre-downloading the default Whisper model (base.en, about 145 MB)...')
   run(venvPython, [
     '-c',
-    "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8'); print('model ready')"
+    "from faster_whisper import WhisperModel; WhisperModel('base.en', device='cpu', compute_type='int8'); print('model ready')"
   ])
 }
 

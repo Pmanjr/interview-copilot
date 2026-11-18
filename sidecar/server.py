@@ -247,7 +247,7 @@ class Server:
         self.silence_ms = int(cfg.get("silence_ms", self.silence_ms))
         lang = cfg.get("language", "en")
         self.language = None if lang in (None, "", "auto") else lang
-        name = cfg.get("model", "small.en")
+        name = cfg.get("model", "base.en")
         device_pref = cfg.get("device", "auto")
         key = (name, device_pref)
         if key == self.model_key and self.model is not None:

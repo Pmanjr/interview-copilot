@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoAnswer: true,
   systemAudio: true,
   mic: false,
-  whisperModel: 'small.en',
+  whisperModel: 'base.en',
   language: 'en',
   silenceMs: 700,
   overlayOpacity: 0.85,

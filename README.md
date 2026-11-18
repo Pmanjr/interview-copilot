@@ -23,7 +23,7 @@ npm install
 npm run setup
 ```
 
-`npm run setup` creates `.venv`, installs faster-whisper and the VAD model, installs the CUDA runtime (cuBLAS and cuDNN) if `nvidia-smi` finds an NVIDIA GPU, and downloads the default Whisper model (`small.en`, about 480 MB). Flags: `npm run setup -- --no-model` skips the download, `npm run setup -- --cpu` skips the CUDA libraries.
+`npm run setup` creates `.venv`, installs faster-whisper and the VAD model, installs the CUDA runtime (cuBLAS and cuDNN) if `nvidia-smi` finds an NVIDIA GPU, and downloads the default Whisper model (`base.en`, about 145 MB). Flags: `npm run setup -- --no-model` skips the download, `npm run setup -- --cpu` skips the CUDA libraries.
 
 ## Run
 
@@ -83,7 +83,7 @@ Every auto answer logs a breakdown to the terminal running `npm run dev`:
 
 What to tune, in order of effect:
 
-1. **Whisper model** (Settings). On an NVIDIA GPU `small.en` takes around 0.1 to 0.2 s per utterance. On a CPU it takes over a second, and `base.en` is the better choice (about 0.25 s on a recent 16-thread CPU).
+1. **Whisper model** (Settings). The default is `base.en`, which takes about 0.25 s per utterance on a recent 16-thread CPU. `small.en` is more accurate but takes over a second on a CPU; on an NVIDIA GPU it takes around 0.1 to 0.2 s and is the better pick.
 2. **End-of-speech silence** (Settings). 700 ms is the default. 500 ms answers sooner but splits questions at pauses more often. Split pieces are merged back into one turn, so the cost is an early partial answer that then gets replaced.
 3. **Model.** Haiku 5.5 is the fastest. Sonnet 5.5 gives more detailed answers and a slower first token.
 
