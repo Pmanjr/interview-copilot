@@ -32,8 +32,14 @@ interface Flight {
 const MAX_TOKENS = 4000
 /** Thinking tokens count against the cap, so screenshot answers get more room. */
 const SCREEN_MAX_TOKENS = 12_000
-/** Consecutive interviewer segments further apart than this are separate turns. */
-const TURN_GAP_MS = 30_000
+/**
+ * Segments separated by a pause shorter than this are one turn (someone pausing
+ * mid-question). A longer pause starts a new turn; older speech then reaches the
+ * model as conversation history, not as part of the utterance to answer.
+ */
+const MERGE_PAUSE_MS = 2500
+/** Stop merging older segments in once the turn is this long. */
+const MERGE_MAX_WORDS = 120
 
 /**
  * Thinking is switched off for the lowest time to first token: the answers are
@@ -68,6 +74,8 @@ export class Engine {
 
   /** Transcript index where the current, not yet answered, interviewer turn starts. */
   private turnStart = 0
+  /** Start time of each utterance, by transcript entry id. */
+  private startedAt = new Map<string, number>()
   private flights = new Map<string, Flight>()
   private seq = 0
   private lastError: string | null = null
@@ -100,6 +108,7 @@ export class Engine {
     this.answers = []
     this.partials = { interviewer: '', me: '' }
     this.turnStart = 0
+    this.startedAt.clear()
     this.lastError = null
     this.session = { active: true, startedAt: Date.now() }
     this.deps.emit({ type: 'reset' })
@@ -165,6 +174,7 @@ export class Engine {
 
     const entry: TranscriptEntry = { id: randomUUID(), channel: final.channel, text, ts: final.speechEndMs }
     this.transcript.push(entry)
+    this.startedAt.set(entry.id, final.speechEndMs - final.audioMs)
     this.deps.emit({ type: 'final', entry })
 
     if (final.channel === 'interviewer' && this.deps.settings().autoAnswer) {
@@ -174,24 +184,26 @@ export class Engine {
 
   /**
    * The interviewer's current turn: their trailing segments since the last answered
-   * point, merged. A pause mid-question splits it into several VAD segments, and
-   * the model needs the whole thing.
+   * point, merged when only a short pause separates them. A pause mid-question
+   * splits it into several VAD segments, and the model needs the whole thing.
    */
   private latestTurn(fallbackToLast: boolean): { text: string; startIdx: number } | null {
     const t = this.transcript
     const parts: string[] = []
     let startIdx = t.length
-    let nextTs = Infinity
+    let nextStart: number | null = null
+    let count = 0
     for (let i = t.length - 1; i >= this.turnStart; i--) {
       const e = t[i]
       if (e.channel === 'me') {
         if (words(e.text) > 3) break // I replied, so what came before is already handled
         continue
       }
-      if (parts.length && nextTs - e.ts > TURN_GAP_MS) break
+      if (nextStart !== null && (nextStart - e.ts > MERGE_PAUSE_MS || count >= MERGE_MAX_WORDS)) break
       parts.unshift(e.text)
+      count += words(e.text)
       startIdx = i
-      nextTs = e.ts
+      nextStart = this.startedAt.get(e.id) ?? e.ts
     }
     if (parts.length) return { text: parts.join(' '), startIdx }
     if (fallbackToLast) {

@@ -34,7 +34,7 @@ Shaping the answer
 - Follow-up questions build on what was already said, so answer in that context without repeating it.
 
 Deciding whether to answer
-Each request gives you the interviewer's latest utterance. If it doesn't call for a response from me (an acknowledgement, small talk filler, the interviewer still setting up a question or talking about themselves or logistics without asking anything), reply with exactly ${NO_QUESTION} and nothing else. Prompts such as "tell me about...", "walk me through..." or "why don't you start with..." count as questions even without a question mark. When the request says I asked for the answer manually, always answer.
+Each request gives you the interviewer's latest utterance. Answer whenever it contains a question or a request put to the listener, anywhere in it. If there are several, answer the most recent one. This includes questions that don't sound like typical interview questions (general knowledge, estimation, brain-teasers, hypotheticals, casual ones) and questions that sit inside longer talk, narration or instructions. Prompts such as "tell me about...", "walk me through..." or "why don't you start with..." count as questions even without a question mark. Reply with exactly ${NO_QUESTION} and nothing else only when the utterance holds no question or request at all: an acknowledgement, filler, a plain statement, or a sentence that is clearly cut off before the question arrives. When you are unsure, answer. A spare answer costs me nothing and a missed question costs me the moment. When the request says I asked for the answer manually, always answer.
 
 ${FORMAT_RULES}
 
@@ -53,7 +53,7 @@ Shaping the answer
 - Follow-up questions build on what was already said, so answer in that context without repeating it.
 
 Deciding whether to answer
-Each request gives you the other speaker's latest utterance. If it doesn't call for a response from me (an acknowledgement, filler, them still mid-thought), reply with exactly ${NO_QUESTION} and nothing else. Requests, objections and open prompts count as needing a response even without a question mark. When the request says I asked for the answer manually, always answer.
+Each request gives you the other speaker's latest utterance. Answer whenever it contains a question or a request put to the listener, anywhere in it. If there are several, answer the most recent one. This includes questions that don't sound like typical interview questions (general knowledge, estimation, brain-teasers, hypotheticals, casual ones) and questions that sit inside longer talk, narration or instructions. Requests, objections and open prompts count even without a question mark. Reply with exactly ${NO_QUESTION} and nothing else only when the utterance holds no question or request at all: an acknowledgement, filler, a plain statement, or a sentence that is clearly cut off before the question arrives. When you are unsure, answer. A spare answer costs me nothing and a missed question costs me the moment. When the request says I asked for the answer manually, always answer.
 
 ${FORMAT_RULES}
 
@@ -146,7 +146,7 @@ export function buildUserMessage(input: RequestInput): string {
   }
   const trigger =
     kind === 'auto'
-      ? `Reply ${NO_QUESTION} if this doesn't need a response from me.`
+      ? `Answer the question or request in it. Reply ${NO_QUESTION} only if it contains none at all.`
       : 'I asked for this answer manually, so answer it even if it is not phrased as a question.'
   return [convo, tag('latest_utterance', question, ` speaker="${otherSpeaker(mode)}"`), `Format: ${format}. ${trigger}`].join(
     '\n\n'
