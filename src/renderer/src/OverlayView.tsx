@@ -1,5 +1,5 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react'
-import { ANSWER_FORMATS, type AnswerFormat } from '@shared/types'
+import { ANSWER_FORMATS, type AnswerFormat, type Bounds } from '@shared/types'
 import { onScroll, useApp } from './store'
 import { RichText, clock } from './ui'
 
@@ -33,6 +33,39 @@ function ResizeGrip(): ReactNode {
   )
 }
 
+/**
+ * Pointer handlers that drag the whole window. Used on the top bar; presses on
+ * the bar's buttons and sliders are left alone.
+ */
+function useWindowDrag(): {
+  onPointerDown: (e: PointerEvent<HTMLDivElement>) => void
+  onPointerMove: (e: PointerEvent<HTMLDivElement>) => void
+  onPointerUp: () => void
+  onPointerCancel: () => void
+} {
+  const drag = useRef<{ x: number; y: number; bounds: Required<Bounds> } | null>(null)
+  const end = (): void => {
+    drag.current = null
+  }
+  return {
+    onPointerDown: (e) => {
+      if (e.button !== 0 || (e.target as HTMLElement).closest('.ov-actions')) return
+      e.currentTarget.setPointerCapture(e.pointerId)
+      const { screenX, screenY } = e
+      void window.api.overlayBounds().then((b) => {
+        drag.current = { x: screenX, y: screenY, bounds: { x: b.x ?? 0, y: b.y ?? 0, width: b.width, height: b.height } }
+      })
+    },
+    onPointerMove: (e) => {
+      const d = drag.current
+      if (!d) return
+      window.api.overlayMove({ ...d.bounds, x: d.bounds.x + e.screenX - d.x, y: d.bounds.y + e.screenY - d.y })
+    },
+    onPointerUp: end,
+    onPointerCancel: end
+  }
+}
+
 export function OverlayView(): ReactNode {
   const app = useApp()
   const { settings, status, answers, transcript, partials, session } = app
@@ -40,6 +73,7 @@ export function OverlayView(): ReactNode {
   const [viewId, setViewId] = useState<string | null>(null)
   const [chat, setChat] = useState('')
   const body = useRef<HTMLDivElement>(null)
+  const windowDrag = useWindowDrag()
   const other = settings.mode === 'interview' ? 'Interviewer' : 'Speaker'
 
   // A new answer always takes over from whatever older one was being re-read.
@@ -74,7 +108,10 @@ export function OverlayView(): ReactNode {
 
   return (
     <div className="overlay" style={style}>
-      <div className="ov-bar">
+      <div className="ov-bar" {...windowDrag}>
+        <span className="ov-move" title="Drag here to move the overlay">
+          Move
+        </span>
         <div className="ov-dots" title={`Audio: ${status.audio.text}\nSTT: ${status.stt.text}\nAPI: ${status.api.text}`}>
           {(['audio', 'stt', 'api'] as const).map((k) => (
             <span key={k} className={`ov-dot pill-${status[k].level}`}>

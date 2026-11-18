@@ -35,7 +35,8 @@ const api: Api = {
 
   toggleOverlay: () => ipcRenderer.invoke('overlay:toggle'),
   overlayBounds: () => ipcRenderer.invoke('overlay:bounds'),
-  overlayResize: (width, height) => ipcRenderer.send('overlay:resize', width, height)
+  overlayResize: (width, height) => ipcRenderer.send('overlay:resize', width, height),
+  overlayMove: (bounds) => ipcRenderer.send('overlay:move', bounds)
 }
 
 contextBridge.exposeInMainWorld('api', api)

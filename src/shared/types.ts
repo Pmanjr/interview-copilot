@@ -225,4 +225,6 @@ export interface Api {
   toggleOverlay(): Promise<void>
   overlayBounds(): Promise<Bounds>
   overlayResize(width: number, height: number): void
+  /** Moves the overlay. Size is passed along so the window keeps it exactly. */
+  overlayMove(bounds: Required<Bounds>): void
 }

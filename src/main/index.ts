@@ -195,8 +195,18 @@ function overlayBounds(): Bounds {
   return { x: area.x + area.width - width - 24, y: area.y + 24, width, height }
 }
 
+let overlaySaveTimer: NodeJS.Timeout | null = null
+/** Remembers where the overlay is, shortly after it stops moving or resizing. */
+function persistOverlayBounds(): void {
+  if (overlaySaveTimer) clearTimeout(overlaySaveTimer)
+  overlaySaveTimer = setTimeout(() => {
+    if (!overlayWin || overlayWin.isDestroyed()) return
+    settings = { ...settings, overlayBounds: overlayWin.getBounds() }
+    store.saveSettings(settings)
+  }, 400)
+}
+
 function createOverlay(): void {
-  let saveTimer: NodeJS.Timeout | null = null
   overlayWin = new BrowserWindow({
     ...overlayBounds(),
     minWidth: OVERLAY_MIN.width,
@@ -219,16 +229,8 @@ function createOverlay(): void {
   forwardConsole(overlayWin, 'overlay')
   loadPage(overlayWin, 'overlay.html')
 
-  const persist = (): void => {
-    if (saveTimer) clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => {
-      if (!overlayWin || overlayWin.isDestroyed()) return
-      settings = { ...settings, overlayBounds: overlayWin.getBounds() }
-      store.saveSettings(settings)
-    }, 400)
-  }
-  overlayWin.on('moved', persist)
-  overlayWin.on('resized', persist)
+  overlayWin.on('moved', persistOverlayBounds)
+  overlayWin.on('resized', persistOverlayBounds)
   overlayWin.on('closed', () => {
     overlayWin = null
   })
@@ -332,6 +334,19 @@ function registerIpc(): void {
       width: Math.max(OVERLAY_MIN.width, Math.round(width)),
       height: Math.max(OVERLAY_MIN.height, Math.round(height))
     })
+    persistOverlayBounds()
+  })
+  // The overlay is dragged by hand from the renderer: the native drag region
+  // does not work on this transparent, non-resizable window on Windows.
+  ipcMain.on('overlay:move', (_e, b: Required<Bounds>) => {
+    if (!overlayWin || overlayWin.isDestroyed()) return
+    overlayWin.setBounds({
+      x: Math.round(b.x),
+      y: Math.round(b.y),
+      width: Math.max(OVERLAY_MIN.width, Math.round(b.width)),
+      height: Math.max(OVERLAY_MIN.height, Math.round(b.height))
+    })
+    persistOverlayBounds()
   })
 }
 
