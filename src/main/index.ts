@@ -75,12 +75,44 @@ function toggleOverlay(): void {
   else overlayWin.showInactive()
 }
 
+/**
+ * Grabs the display the cursor is on as a PNG. The overlay is excluded from
+ * capture (content protection), so it never appears in its own screenshot.
+ */
+async function captureScreen(): Promise<string> {
+  const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+  const width = display.size.width * display.scaleFactor
+  const height = display.size.height * display.scaleFactor
+  // Cap the long edge: enough for code to stay readable, small enough to upload fast.
+  const scale = Math.min(1, 2000 / Math.max(width, height))
+  const sources = await desktopCapturer.getSources({
+    types: ['screen'],
+    thumbnailSize: { width: Math.round(width * scale), height: Math.round(height * scale) }
+  })
+  const source = sources.find((s) => s.display_id === String(display.id)) ?? sources[0]
+  if (!source || source.thumbnail.isEmpty()) throw new Error('Screen capture returned no image')
+  return source.thumbnail.toPNG().toString('base64')
+}
+
+async function screenAnswer(): Promise<void> {
+  if (overlayWin && !overlayWin.isVisible()) overlayWin.showInactive()
+  try {
+    const t0 = Date.now()
+    const image = await captureScreen()
+    console.log(`[screen] captured in ${Date.now() - t0} ms, ${Math.round((image.length * 0.75) / 1024)} kB`)
+    void engine.answer('screen', { image })
+  } catch (err) {
+    console.error('[screen] capture failed:', err)
+  }
+}
+
 const hotkeyHandlers: Record<HotkeyAction, () => void> = {
   toggleOverlay,
   manualAnswer: () => {
     if (overlayWin && !overlayWin.isVisible()) overlayWin.showInactive()
     void engine.answer('manual')
   },
+  screenAnswer: () => void screenAnswer(),
   toggleAuto: () => updateSettings({ autoAnswer: !settings.autoAnswer }),
   clearAnswer: () => engine.clear(),
   scrollUp: () => broadcast({ type: 'answer:scroll', dir: -1 }),
@@ -279,6 +311,7 @@ function registerIpc(): void {
   })
 
   ipcMain.handle('answer:manual', () => void engine.answer('manual'))
+  ipcMain.handle('answer:screen', () => void screenAnswer())
   ipcMain.handle('answer:chat', (_e, text: string) => void engine.answer('chat', { chatText: String(text) }))
   ipcMain.handle('answer:clear', () => engine.clear())
 

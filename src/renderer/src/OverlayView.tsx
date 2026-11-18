@@ -106,6 +106,9 @@ export function OverlayView(): ReactNode {
           <button className="chip" title={`Answer now (${settings.hotkeys.manualAnswer})`} onClick={() => void window.api.manualAnswer()}>
             Answer
           </button>
+          <button className="chip" title={`Screenshot and solve (${settings.hotkeys.screenAnswer})`} onClick={() => void window.api.screenAnswer()}>
+            Screen
+          </button>
           <button className="chip" title={`Clear (${settings.hotkeys.clearAnswer})`} onClick={() => void window.api.clearAnswer()}>
             Clear
           </button>

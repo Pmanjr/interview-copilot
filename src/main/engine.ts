@@ -30,6 +30,8 @@ interface Flight {
 
 /** Spoken answers are short; the headroom is for full code solutions. */
 const MAX_TOKENS = 4000
+/** Thinking tokens count against the cap, so screenshot answers get more room. */
+const SCREEN_MAX_TOKENS = 12_000
 /** Consecutive interviewer segments further apart than this are separate turns. */
 const TURN_GAP_MS = 30_000
 
@@ -228,7 +230,7 @@ export class Engine {
 
   async answer(
     kind: AnswerKind,
-    opts: { chatText?: string; speechEndMs?: number; sttMs?: number; receivedAt?: number } = {}
+    opts: { chatText?: string; image?: string; speechEndMs?: number; sttMs?: number; receivedAt?: number } = {}
   ): Promise<void> {
     const settings = this.deps.settings()
     const upto = this.transcript.length
@@ -238,6 +240,10 @@ export class Engine {
     if (kind === 'chat') {
       question = (opts.chatText ?? '').trim()
       if (!question) return
+      history = this.transcript
+    } else if (kind === 'screen') {
+      if (!opts.image) return
+      question = 'Screenshot of my screen'
       history = this.transcript
     } else {
       const turn = this.latestTurn(kind === 'manual')
@@ -273,25 +279,28 @@ export class Engine {
       this.deps.emit({ type: 'answer:start', answer: { ...entry } })
     }
 
+    const text = buildUserMessage({
+      kind,
+      mode: settings.mode,
+      format: settings.answerFormat,
+      question,
+      transcript: history,
+      answers: this.answers
+    })
+    const content: Anthropic.ContentBlockParam[] = [{ type: 'text', text }]
+    if (opts.image) {
+      content.unshift({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: opts.image } })
+    }
+    // Screenshots are mostly coding problems, where a wrong answer costs more than
+    // a slower one, so the model is allowed to think there. Spoken answers stay fast.
+    const screen = kind === 'screen'
     const stream = this.client(key).messages.stream({
       model: settings.model,
-      max_tokens: MAX_TOKENS,
-      thinking: thinkingFor(settings.model),
-      output_config: { effort: settings.model === 'claude-haiku-5-5' ? 'low' : 'medium' },
+      max_tokens: screen ? SCREEN_MAX_TOKENS : MAX_TOKENS,
+      thinking: screen ? { type: 'adaptive' } : thinkingFor(settings.model),
+      output_config: { effort: screen || settings.model !== 'claude-haiku-5-5' ? 'medium' : 'low' },
       system: buildSystem(settings.mode, this.deps.context()),
-      messages: [
-        {
-          role: 'user',
-          content: buildUserMessage({
-            kind,
-            mode: settings.mode,
-            format: settings.answerFormat,
-            question,
-            transcript: history,
-            answers: this.answers
-          })
-        }
-      ]
+      messages: [{ role: 'user', content }]
     })
     this.flights.set(id, { seq, abort: () => stream.abort() })
     if (kind !== 'auto') show()
@@ -355,7 +364,7 @@ export class Engine {
         entry.error = 'The model declined to answer this one.'
       } else {
         entry.status = 'done'
-        if (kind !== 'chat') this.turnStart = Math.max(this.turnStart, upto)
+        if (kind === 'auto' || kind === 'manual') this.turnStart = Math.max(this.turnStart, upto)
       }
       this.deps.emit({ type: 'answer:end', answer: { ...entry } })
     } catch (err) {

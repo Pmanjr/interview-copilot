@@ -3,7 +3,7 @@
 export type Channel = 'interviewer' | 'me'
 export type Mode = 'interview' | 'call'
 export type AnswerFormat = 'bullets' | 'script_bullets' | 'script'
-export type AnswerKind = 'auto' | 'manual' | 'chat'
+export type AnswerKind = 'auto' | 'manual' | 'chat' | 'screen'
 
 export const MODELS = [
   { id: 'claude-haiku-5-5', label: 'Haiku 5.5 (fastest)' },
@@ -48,6 +48,7 @@ export const LANGUAGES: { code: string; label: string }[] = [
 export const HOTKEY_ACTIONS = [
   'toggleOverlay',
   'manualAnswer',
+  'screenAnswer',
   'toggleAuto',
   'clearAnswer',
   'scrollUp',
@@ -58,6 +59,7 @@ export type HotkeyAction = (typeof HOTKEY_ACTIONS)[number]
 export const HOTKEY_LABELS: Record<HotkeyAction, string> = {
   toggleOverlay: 'Show / hide overlay',
   manualAnswer: 'Answer last interviewer utterance',
+  screenAnswer: 'Screenshot the screen and solve what is on it',
   toggleAuto: 'Toggle Auto Answer',
   clearAnswer: 'Clear current answer',
   scrollUp: 'Scroll answer up',
@@ -211,6 +213,8 @@ export interface Api {
   reportAudio(report: AudioReport): void
 
   manualAnswer(): Promise<void>
+  /** Screenshots the display under the cursor and answers what is on it. */
+  screenAnswer(): Promise<void>
   chat(text: string): Promise<void>
   clearAnswer(): Promise<void>
 

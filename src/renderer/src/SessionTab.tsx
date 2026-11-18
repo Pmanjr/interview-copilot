@@ -234,6 +234,9 @@ function LivePanel(): ReactNode {
         <button className="ghost" title={`Hotkey: ${settings.hotkeys.manualAnswer}`} onClick={() => void window.api.manualAnswer()}>
           Answer now
         </button>
+        <button className="ghost" title={`Hotkey: ${settings.hotkeys.screenAnswer}`} onClick={() => void window.api.screenAnswer()}>
+          Solve screen
+        </button>
       </div>
     </section>
   )

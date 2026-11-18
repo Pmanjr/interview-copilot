@@ -25,6 +25,7 @@ const api: Api = {
   reportAudio: (report) => ipcRenderer.send('audio:report', report),
 
   manualAnswer: () => ipcRenderer.invoke('answer:manual'),
+  screenAnswer: () => ipcRenderer.invoke('answer:screen'),
   chat: (text) => ipcRenderer.invoke('answer:chat', text),
   clearAnswer: () => ipcRenderer.invoke('answer:clear'),
 

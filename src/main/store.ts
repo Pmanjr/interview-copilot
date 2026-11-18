@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hotkeys: {
     toggleOverlay: 'Control+Alt+H',
     manualAnswer: 'Control+Alt+A',
+    screenAnswer: 'Control+Alt+S',
     toggleAuto: 'Control+Alt+T',
     clearAnswer: 'Control+Alt+C',
     scrollUp: 'Control+Alt+Up',

@@ -131,6 +131,12 @@ export interface RequestInput {
 export function buildUserMessage(input: RequestInput): string {
   const { kind, mode, format, question } = input
   const convo = tag('conversation', conversation(mode, input.transcript, input.answers))
+  if (kind === 'screen') {
+    return [
+      convo,
+      `The image is a screenshot of my screen, taken just now. Find the problem or question on it and answer it for me. If it is a coding problem, solve it using the coding-problem layout, in the language selected or already started in the editor on screen if one is visible. If my partial code is on screen, give the complete corrected solution, not a diff. If there is no clear problem on screen, say in one line what you see instead. Ignore unrelated windows and browser chrome. Format for non-coding answers: ${format}.`
+    ].join('\n\n')
+  }
   if (kind === 'chat') {
     return [
       convo,

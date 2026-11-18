@@ -49,6 +49,7 @@ Global, so they work while the call window has focus. Change them in Settings.
 | --- | --- |
 | Show / hide overlay | `Ctrl+Alt+H` |
 | Answer the last interviewer utterance | `Ctrl+Alt+A` |
+| Screenshot the screen and solve what is on it | `Ctrl+Alt+S` |
 | Toggle Auto Answer | `Ctrl+Alt+T` |
 | Clear current answer | `Ctrl+Alt+C` |
 | Scroll answer up / down | `Ctrl+Alt+Up` / `Ctrl+Alt+Down` |
@@ -71,6 +72,7 @@ renderer (main window)                main process                     Python si
 - **Transcription.** The VAD closes an utterance after 700 ms of silence (configurable). Partial text is shown while someone is still speaking when Whisper is fast enough to keep up.
 - **Question detection and answer in one call.** When the interviewer stops, their turn plus the recent transcript goes to Claude. The model replies `NO_QUESTION` or streams the answer. The first tokens are held back until it is clear which, so filler like "mm-hm" never wipes the answer on screen.
 - **Prompt caching.** The instructions, CV, job description, notes and documents form the system prompt with a cache breakpoint. It is pre-warmed when the session starts, and each later call reads it from the cache. The console prints cache read/write token counts per call.
+- **Screenshot answers.** `Ctrl+Alt+S` captures the display the cursor is on and sends it to Claude as an image, for coding problems and anything else that is shown instead of spoken. The overlay is excluded from capture, so it is not in the picture. This call lets the model think first, so it is slower than a spoken answer.
 - **Overlay.** Frameless, transparent, always on top, draggable by its top bar, resizable from the bottom-right corner, with an opacity slider. `setContentProtection(true)` excludes it from screen capture.
 
 ## Latency
@@ -101,7 +103,7 @@ faster-whisper only uses NVIDIA GPUs. AMD and Intel GPUs fall back to the CPU.
 
 This is an assistant you run for yourself. It does not hide its process, spoof window focus, or try to get around proctoring or anti-cheat tools. Recording or transcribing a call can need the other party's consent depending on where you and they are, and some employers do not allow AI help in interviews. Check before you use it on a real call.
 
-Planned for v2: screenshot-to-code, Mermaid system-design diagrams, AI post-call notes, a mock interviewer.
+Planned for v2: Mermaid system-design diagrams, AI post-call notes, a mock interviewer.
 
 ## Project layout
 
