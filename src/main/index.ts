@@ -169,6 +169,8 @@ function createMainWindow(): void {
     autoHideMenuBar: true,
     webPreferences
   })
+  // Like the overlay, keep the main window (CV, transcript) out of screen shares.
+  mainWin.setContentProtection(true)
   forwardConsole(mainWin, 'main-window')
   loadPage(mainWin, 'index.html')
   mainWin.on('closed', () => {

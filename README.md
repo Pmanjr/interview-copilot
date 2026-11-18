@@ -73,7 +73,7 @@ renderer (main window)                main process                     Python si
 - **Question detection and answer in one call.** When the interviewer stops, their turn plus the recent transcript goes to Claude. The model replies `NO_QUESTION` or streams the answer. The first tokens are held back until it is clear which, so filler like "mm-hm" never wipes the answer on screen.
 - **Prompt caching.** The instructions, CV, job description, notes and documents form the system prompt with a cache breakpoint. It is pre-warmed when the session starts, and each later call reads it from the cache. The console prints cache read/write token counts per call.
 - **Screenshot answers.** `Ctrl+Alt+S` captures the display the cursor is on and sends it to Claude as an image, for coding problems and anything else that is shown instead of spoken. The overlay is excluded from capture, so it is not in the picture. This call lets the model think first, so it is slower than a spoken answer.
-- **Overlay.** Frameless, transparent, always on top, draggable by its top bar, resizable from the bottom-right corner, with an opacity slider. `setContentProtection(true)` excludes it from screen capture.
+- **Overlay.** Frameless, transparent, always on top, draggable by its top bar, resizable from the bottom-right corner, with an opacity slider. `setContentProtection(true)` excludes it from screen capture. The main window is excluded the same way.
 
 ## Latency
 
