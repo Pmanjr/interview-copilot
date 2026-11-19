@@ -37,7 +37,7 @@ const SCREEN_MAX_TOKENS = 12_000
  * mid-question). A longer pause starts a new turn; older speech then reaches the
  * model as conversation history, not as part of the utterance to answer.
  */
-const MERGE_PAUSE_MS = 2500
+const MERGE_PAUSE_MS = 3500
 /** Stop merging older segments in once the turn is this long. */
 const MERGE_MAX_WORDS = 120
 
@@ -72,8 +72,6 @@ export class Engine {
   session: SessionState = { active: false, startedAt: 0 }
   pill: Pill = { level: 'off', text: 'Idle' }
 
-  /** Transcript index where the current, not yet answered, interviewer turn starts. */
-  private turnStart = 0
   /** Start time of each utterance, by transcript entry id. */
   private startedAt = new Map<string, number>()
   private flights = new Map<string, Flight>()
@@ -107,7 +105,6 @@ export class Engine {
     this.transcript = []
     this.answers = []
     this.partials = { interviewer: '', me: '' }
-    this.turnStart = 0
     this.startedAt.clear()
     this.lastError = null
     this.session = { active: true, startedAt: Date.now() }
@@ -183,9 +180,11 @@ export class Engine {
   }
 
   /**
-   * The interviewer's current turn: their trailing segments since the last answered
-   * point, merged when only a short pause separates them. A pause mid-question
-   * splits it into several VAD segments, and the model needs the whole thing.
+   * The interviewer's current turn: their trailing segments, merged when only a
+   * short pause separates them and I haven't spoken in between. A pause or stutter
+   * mid-question splits it into several VAD segments. The first piece may already
+   * have been answered on its own; when the rest arrives, the whole question is
+   * answered again and that fuller answer replaces the partial one.
    */
   private latestTurn(fallbackToLast: boolean): { text: string; startIdx: number } | null {
     const t = this.transcript
@@ -193,7 +192,7 @@ export class Engine {
     let startIdx = t.length
     let nextStart: number | null = null
     let count = 0
-    for (let i = t.length - 1; i >= this.turnStart; i--) {
+    for (let i = t.length - 1; i >= 0; i--) {
       const e = t[i]
       if (e.channel === 'me') {
         if (words(e.text) > 3) break // I replied, so what came before is already handled
@@ -245,7 +244,6 @@ export class Engine {
     opts: { chatText?: string; image?: string; speechEndMs?: number; sttMs?: number; receivedAt?: number } = {}
   ): Promise<void> {
     const settings = this.deps.settings()
-    const upto = this.transcript.length
 
     let question: string
     let history: TranscriptEntry[]
@@ -376,7 +374,6 @@ export class Engine {
         entry.error = 'The model declined to answer this one.'
       } else {
         entry.status = 'done'
-        if (kind === 'auto' || kind === 'manual') this.turnStart = Math.max(this.turnStart, upto)
       }
       this.deps.emit({ type: 'answer:end', answer: { ...entry } })
     } catch (err) {

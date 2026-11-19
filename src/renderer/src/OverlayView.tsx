@@ -94,6 +94,14 @@ export function OverlayView(): ReactNode {
   const answer = answers.find((a) => a.id === (viewId ?? app.currentAnswerId))
   const past = answers.filter((a) => a.text).reverse()
 
+  // Step back and forth through the answers given so far.
+  const ordered = answers.filter((a) => a.text)
+  const position = answer ? ordered.findIndex((a) => a.id === answer.id) : ordered.length
+  const step = (dir: 1 | -1): void => {
+    const next = ordered[position + dir]
+    if (next) setViewId(next.id)
+  }
+
   const send = (): void => {
     const text = chat.trim()
     if (!text) return
@@ -245,6 +253,19 @@ export function OverlayView(): ReactNode {
           onChange={(e) => setChat(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && send()}
         />
+        {ordered.length > 1 && (
+          <span className="ov-nav">
+            <button className="chip" title="Previous answer" disabled={position <= 0} onClick={() => step(-1)}>
+              &lt;
+            </button>
+            <span className="dim">
+              {Math.min(position + 1, ordered.length)}/{ordered.length}
+            </span>
+            <button className="chip" title="Next answer" disabled={position >= ordered.length - 1} onClick={() => step(1)}>
+              &gt;
+            </button>
+          </span>
+        )}
         {answer?.latencyMs !== undefined && <span className="dim ov-latency">{(answer.latencyMs / 1000).toFixed(1)} s</span>}
       </div>
       <ResizeGrip />
