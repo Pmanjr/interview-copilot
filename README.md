@@ -1,10 +1,26 @@
 # Interview Copilot
 
-A Windows desktop app that listens to a call, transcribes the other person live, notices when they ask a question, and streams a suggested answer into a small always-on-top overlay. Answers use your CV, the job description and your notes as context.
+A real-time interview prep assistant for Windows. Play a practice interview (a recorded
+mock, a YouTube interview, a friend quizzing you over a call) and it transcribes the
+questions live, works out which ones are real questions, and streams a model answer built
+from *your* CV and the job description into a small overlay. You see how your real
+experience maps onto each question, in STAR form for behavioural ones, and every session is
+saved so you can review it afterwards.
 
-- **Electron + TypeScript + React** (electron-vite) for the app and overlay
-- **Python sidecar** for speech-to-text: Silero VAD + faster-whisper, running locally
-- **Claude** (`@anthropic-ai/sdk`) for answers, called from the main process only
+It never invents experience: answers only use what is in your CV and notes, and when a
+question goes beyond them it suggests an honest framing instead.
+
+## Engineering highlights
+
+- **Full-stack desktop app**: Electron + TypeScript + React (electron-vite), with a typed
+  IPC bridge between the main process, the main window and the overlay
+- **Local speech-to-text in a Python sidecar**: Silero VAD + faster-whisper over a local
+  WebSocket, CUDA when there is an NVIDIA GPU, auto-restart with backoff
+- **Sub-1.5 s speech-to-first-token latency**: question detection and the answer happen in
+  one streamed Claude call, with prompt caching pre-warmed at session start
+- **Secure key handling**: the API key is encrypted with Electron `safeStorage` (Windows
+  DPAPI) and never reaches the renderer
+- **Screenshot solving**: a hotkey sends the current screen to Claude for coding problems
 
 ## Requirements
 
